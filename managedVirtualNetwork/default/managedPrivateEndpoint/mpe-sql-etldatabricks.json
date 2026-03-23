@@ -1,0 +1,10 @@
+{
+	"name": "mpe-sql-etldatabricks",
+	"properties": {
+		"privateLinkResourceId": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Sql/servers/sql-etldatabricks-francecentral-dev",
+		"groupId": "sqlServer",
+		"fqdns": [
+			"sql-etldatabricks-francecentral-dev.database.windows.net"
+		]
+	}
+}

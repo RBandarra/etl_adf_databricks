@@ -1,0 +1,9 @@
+{
+	"name": "adf-etldatabricks-we-dev",
+	"location": "westeurope",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "aabaa0f6-1b72-4bb1-95bb-8b8e15db76f3",
+		"tenantId": "a666a079-ee41-44b4-9dfd-1ee1891c0bfc"
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"name": "ls_azuredatabricks",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureDatabricks",
+		"typeProperties": {
+			"domain": "https://adb-7405610462930708.8.azuredatabricks.net",
+			"authentication": "MSI",
+			"workspaceResourceId": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev",
+			"existingClusterId": "0318-093121-62hepprm"
+		}
+	}
+}
