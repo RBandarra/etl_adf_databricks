@@ -13,6 +13,10 @@
 			"catalogBronze": {
 				"type": "string",
 				"value": "bronze_dev"
+			},
+			"catalogGold": {
+				"type": "string",
+				"value": "gold_dev"
 			}
 		}
 	},
