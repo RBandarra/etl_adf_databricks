@@ -142,8 +142,6 @@
 						{
 							"name": "load_raw_data",
 							"type": "DatabricksNotebook",
-							"state": "Inactive",
-							"onInactiveMarkAs": "Succeeded",
 							"dependsOn": [
 								{
 									"activity": "copyTable",
@@ -161,7 +159,29 @@
 							},
 							"userProperties": [],
 							"typeProperties": {
-								"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/bronze/load_raw_data"
+								"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/bronze/load_raw_data",
+								"baseParameters": {
+									"table_name": {
+										"value": "@{item().TABLE_NAME}",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									},
+									"catalogBronze": {
+										"value": "@pipeline().globalParameters.catalogBronze",
+										"type": "Expression"
+									},
+									"catalogSilver": {
+										"value": "@pipeline().globalParameters.catalogSilver",
+										"type": "Expression"
+									},
+									"catalogGold": {
+										"value": "@pipeline().globalParameters.catalogGold",
+										"type": "Expression"
+									}
+								}
 							},
 							"linkedServiceName": {
 								"referenceName": "ls_azuredatabricks",
