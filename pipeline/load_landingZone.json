@@ -180,6 +180,10 @@
 									"catalogGold": {
 										"value": "@pipeline().globalParameters.catalogGold",
 										"type": "Expression"
+									},
+									"data_proc": {
+										"value": "@string(activity('get_date_proc').output.runOutput)",
+										"type": "Expression"
 									}
 								}
 							},
