@@ -69,7 +69,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"items": {
-						"value": "@activity('lkp_list_tables').output",
+						"value": "@activity('lkp_list_tables').output.value",
 						"type": "Expression"
 					},
 					"activities": [
@@ -116,11 +116,11 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"schema": {
-											"value": "@{item().schema}",
+											"value": "@{item().TABLE_SCHEMA}",
 											"type": "Expression"
 										},
 										"table": {
-											"value": "@{item().table}",
+											"value": "@{item().TABLE_NAME}",
 											"type": "Expression"
 										}
 									}
