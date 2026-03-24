@@ -132,7 +132,7 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"table": {
-											"value": "@item().table",
+											"value": "@item().TABLE_NAME",
 											"type": "Expression"
 										}
 									}
@@ -140,7 +140,7 @@
 							]
 						},
 						{
-							"name": "Notebook1",
+							"name": "load_raw_data",
 							"type": "DatabricksNotebook",
 							"state": "Inactive",
 							"onInactiveMarkAs": "Succeeded",
@@ -159,7 +159,14 @@
 								"secureOutput": false,
 								"secureInput": false
 							},
-							"userProperties": []
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/bronze/load_raw_data"
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_azuredatabricks",
+								"type": "LinkedServiceReference"
+							}
 						}
 					]
 				}
