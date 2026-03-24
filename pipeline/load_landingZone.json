@@ -3,7 +3,7 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "Notebook1",
+				"name": "get_date_proc",
 				"type": "DatabricksNotebook",
 				"dependsOn": [],
 				"policy": {
