@@ -21,6 +21,150 @@
 					"referenceName": "ls_azuredatabricks",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "stg_dim_customer",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "get_date_proc",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/silver/stg_dim_customer",
+					"baseParameters": {
+						"data_proc": "@string(activity('get_date_proc').output.runOutput)",
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						},
+						"catalogBronze": {
+							"value": "@pipeline().globalParameters.catalogBronze",
+							"type": "Expression"
+						},
+						"catalogSilver": {
+							"value": "@pipeline().globalParameters.catalogSilver",
+							"type": "Expression"
+						},
+						"catalogGold": {
+							"value": "@pipeline().globalParameters.catalogGold",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azuredatabricks",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "stg_dim_product",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "get_date_proc",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/silver/stg_dim_product",
+					"baseParameters": {
+						"data_proc": "@string(activity('get_date_proc').output.runOutput)",
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						},
+						"catalogBronze": {
+							"value": "@pipeline().globalParameters.catalogBronze",
+							"type": "Expression"
+						},
+						"catalogSilver": {
+							"value": "@pipeline().globalParameters.catalogSilver",
+							"type": "Expression"
+						},
+						"catalogGold": {
+							"value": "@pipeline().globalParameters.catalogGold",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azuredatabricks",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "stg_fct_sales",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "stg_dim_customer",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "stg_dim_product",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/silver/stg_fct_sales",
+					"baseParameters": {
+						"data_proc": "@string(activity('get_date_proc').output.runOutput)",
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						},
+						"catalogBronze": {
+							"value": "@pipeline().globalParameters.catalogBronze",
+							"type": "Expression"
+						},
+						"catalogSilver": {
+							"value": "@pipeline().globalParameters.catalogSilver",
+							"type": "Expression"
+						},
+						"catalogGold": {
+							"value": "@pipeline().globalParameters.catalogGold",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azuredatabricks",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"annotations": []
