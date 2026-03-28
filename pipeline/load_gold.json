@@ -119,6 +119,61 @@
 					"referenceName": "ls_azuredatabricks",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "fct_sales",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "dim_customer",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "dim_product",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/gold/fct_sales",
+					"baseParameters": {
+						"data_proc": {
+							"value": "@string(activity('get_date_proc').output.runOutput)",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						},
+						"catalogBronze": {
+							"value": "@pipeline().globalParameters.catalogBronze",
+							"type": "Expression"
+						},
+						"catalogSilver": {
+							"value": "@pipeline().globalParameters.catalogSilver",
+							"type": "Expression"
+						},
+						"catalogGold": {
+							"value": "@pipeline().globalParameters.catalogGold",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azuredatabricks",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"annotations": []
