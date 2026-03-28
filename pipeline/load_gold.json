@@ -1,6 +1,77 @@
 {
 	"name": "load_gold",
 	"properties": {
+		"activities": [
+			{
+				"name": "get_date_proc",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Repos/CloserDev/closerdev_databricks/bronze/get_date_proc"
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azuredatabricks",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "dim_customer",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "get_date_proc",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/gold/dim_customer",
+					"baseParameters": {
+						"data_proc": {
+							"value": "@string(activity('get_date_proc').output.runOutput)",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						},
+						"catalogBronze": {
+							"value": "@pipeline().globalParameters.catalogBronze",
+							"type": "Expression"
+						},
+						"catalogSilver": {
+							"value": "@pipeline().globalParameters.catalogSilver",
+							"type": "Expression"
+						},
+						"catalogGold": {
+							"value": "@pipeline().globalParameters.catalogGold",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azuredatabricks",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
 		"annotations": []
 	}
 }
