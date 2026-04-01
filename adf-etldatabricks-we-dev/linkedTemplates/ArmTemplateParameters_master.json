@@ -1,0 +1,38 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-etldatabricks-we-dev"
+		},
+		"AzureSqlDatabase1_properties_typeProperties_server": {
+			"value": "sql-etldatabricks-francecentral-dev.database.windows.net"
+		},
+		"AzureSqlDatabase1_properties_typeProperties_database": {
+			"value": "sqldb-etldatabricks-francecentral-dev"
+		},
+		"ls_azuredatabricks_properties_typeProperties_existingClusterId": {
+			"value": "0318-093121-62hepprm"
+		},
+		"ls_datalake_adventureWorks_properties_typeProperties_url": {
+			"value": "https://dlsetldbrickswesteudev.dfs.core.windows.net/"
+		},
+		"mpe-sql-etldatabricks_properties_privateLinkResourceId": {
+			"value": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Sql/servers/sql-etldatabricks-francecentral-dev"
+		},
+		"mpe-sql-etldatabricks_properties_groupId": {
+			"value": "sqlServer"
+		},
+		"mpe-sql-etldatabricks_properties_fqdns": {
+			"value": [
+				"sql-etldatabricks-francecentral-dev.database.windows.net"
+			]
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}

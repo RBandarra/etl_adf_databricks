@@ -1,0 +1,843 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "adf-etldatabricks-we-dev"
+		},
+		"ls_azuredatabricks_properties_typeProperties_existingClusterId": {
+			"type": "string",
+			"defaultValue": "0318-093121-62hepprm"
+		},
+		"ls_datalake_adventureWorks_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://dlsetldbrickswesteudev.dfs.core.windows.net/"
+		},
+		"mpe-sql-etldatabricks_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Sql/servers/sql-etldatabricks-francecentral-dev"
+		},
+		"mpe-sql-etldatabricks_properties_groupId": {
+			"type": "string",
+			"defaultValue": "sqlServer"
+		},
+		"mpe-sql-etldatabricks_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"sql-etldatabricks-francecentral-dev.database.windows.net"
+			]
+		},
+		"AzureSqlDatabase1_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "sql-etldatabricks-francecentral-dev.database.windows.net"
+		},
+		"AzureSqlDatabase1_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "sqldb-etldatabricks-francecentral-dev"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/AzureDatabricksDeltaLake1')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureDatabricksDeltaLake",
+				"typeProperties": {
+					"domain": "https://adb-7405610462930708.8.azuredatabricks.net",
+					"clusterId": "0318-093121-62hepprm",
+					"workspaceResourceId": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_azuredatabricks')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureDatabricks",
+				"typeProperties": {
+					"domain": "https://adb-7405610462930708.8.azuredatabricks.net",
+					"authentication": "MSI",
+					"workspaceResourceId": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev",
+					"existingClusterId": "[parameters('ls_azuredatabricks_properties_typeProperties_existingClusterId')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_datalake_adventureWorks')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobFS",
+				"typeProperties": {
+					"url": "[parameters('ls_datalake_adventureWorks_properties_typeProperties_url')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/load_gold')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "get_date_proc",
+						"type": "DatabricksNotebook",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Repos/CloserDev/closerdev_databricks/bronze/get_date_proc"
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "dim_customer",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "get_date_proc",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/gold/dim_customer",
+							"baseParameters": {
+								"data_proc": {
+									"value": "@string(activity('get_date_proc').output.runOutput)",
+									"type": "Expression"
+								},
+								"environment": {
+									"value": "@pipeline().globalParameters.environment",
+									"type": "Expression"
+								},
+								"catalogBronze": {
+									"value": "@pipeline().globalParameters.catalogBronze",
+									"type": "Expression"
+								},
+								"catalogSilver": {
+									"value": "@pipeline().globalParameters.catalogSilver",
+									"type": "Expression"
+								},
+								"catalogGold": {
+									"value": "@pipeline().globalParameters.catalogGold",
+									"type": "Expression"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "dim_product",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "get_date_proc",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/gold/dim_product",
+							"baseParameters": {
+								"data_proc": {
+									"value": "@string(activity('get_date_proc').output.runOutput)",
+									"type": "Expression"
+								},
+								"environment": {
+									"value": "@pipeline().globalParameters.environment",
+									"type": "Expression"
+								},
+								"catalogBronze": {
+									"value": "@pipeline().globalParameters.catalogBronze",
+									"type": "Expression"
+								},
+								"catalogSilver": {
+									"value": "@pipeline().globalParameters.catalogSilver",
+									"type": "Expression"
+								},
+								"catalogGold": {
+									"value": "@pipeline().globalParameters.catalogGold",
+									"type": "Expression"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "fct_sales",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "dim_customer",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							},
+							{
+								"activity": "dim_product",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/gold/fct_sales",
+							"baseParameters": {
+								"data_proc": {
+									"value": "@string(activity('get_date_proc').output.runOutput)",
+									"type": "Expression"
+								},
+								"environment": {
+									"value": "@pipeline().globalParameters.environment",
+									"type": "Expression"
+								},
+								"catalogBronze": {
+									"value": "@pipeline().globalParameters.catalogBronze",
+									"type": "Expression"
+								},
+								"catalogSilver": {
+									"value": "@pipeline().globalParameters.catalogSilver",
+									"type": "Expression"
+								},
+								"catalogGold": {
+									"value": "@pipeline().globalParameters.catalogGold",
+									"type": "Expression"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_azuredatabricks')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/load_silver')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "get_date_proc",
+						"type": "DatabricksNotebook",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Repos/CloserDev/closerdev_databricks/bronze/get_date_proc"
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "stg_dim_customer",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "get_date_proc",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/silver/stg_dim_customer",
+							"baseParameters": {
+								"data_proc": {
+									"value": "@string(activity('get_date_proc').output.runOutput)",
+									"type": "Expression"
+								},
+								"environment": {
+									"value": "@pipeline().globalParameters.environment",
+									"type": "Expression"
+								},
+								"catalogBronze": {
+									"value": "@pipeline().globalParameters.catalogBronze",
+									"type": "Expression"
+								},
+								"catalogSilver": {
+									"value": "@pipeline().globalParameters.catalogSilver",
+									"type": "Expression"
+								},
+								"catalogGold": {
+									"value": "@pipeline().globalParameters.catalogGold",
+									"type": "Expression"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "stg_dim_product",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "get_date_proc",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/silver/stg_dim_product",
+							"baseParameters": {
+								"data_proc": {
+									"value": "@string(activity('get_date_proc').output.runOutput)",
+									"type": "Expression"
+								},
+								"environment": {
+									"value": "@pipeline().globalParameters.environment",
+									"type": "Expression"
+								},
+								"catalogBronze": {
+									"value": "@pipeline().globalParameters.catalogBronze",
+									"type": "Expression"
+								},
+								"catalogSilver": {
+									"value": "@pipeline().globalParameters.catalogSilver",
+									"type": "Expression"
+								},
+								"catalogGold": {
+									"value": "@pipeline().globalParameters.catalogGold",
+									"type": "Expression"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "stg_fct_sales",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "stg_dim_customer",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							},
+							{
+								"activity": "stg_dim_product",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/silver/stg_fct_sales",
+							"baseParameters": {
+								"data_proc": {
+									"value": "@string(activity('get_date_proc').output.runOutput)",
+									"type": "Expression"
+								},
+								"environment": {
+									"value": "@pipeline().globalParameters.environment",
+									"type": "Expression"
+								},
+								"catalogBronze": {
+									"value": "@pipeline().globalParameters.catalogBronze",
+									"type": "Expression"
+								},
+								"catalogSilver": {
+									"value": "@pipeline().globalParameters.catalogSilver",
+									"type": "Expression"
+								},
+								"catalogGold": {
+									"value": "@pipeline().globalParameters.catalogGold",
+									"type": "Expression"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_azuredatabricks')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_adls')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_datalake_adventureWorks",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"table": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": {
+							"value": "@{dataset().table}.parquet",
+							"type": "Expression"
+						},
+						"folderPath": "landingzone",
+						"fileSystem": "bronze"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_datalake_adventureWorks')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ir-managed-vn')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Managed",
+				"typeProperties": {
+					"computeProperties": {
+						"location": "West Europe",
+						"dataFlowProperties": {
+							"computeType": "General",
+							"coreCount": 8,
+							"timeToLive": 10,
+							"cleanup": false,
+							"customProperties": []
+						},
+						"pipelineExternalComputeScaleProperties": {
+							"timeToLive": 60,
+							"numberOfPipelineNodes": 1,
+							"numberOfExternalNodes": 1
+						}
+					}
+				},
+				"managedVirtualNetwork": {
+					"type": "ManagedVirtualNetworkReference",
+					"referenceName": "default"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/mpe-sql-etldatabricks')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('mpe-sql-etldatabricks_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('mpe-sql-etldatabricks_properties_groupId')]",
+				"fqdns": "[parameters('mpe-sql-etldatabricks_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/AzureSqlDatabase1')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureSqlDatabase",
+				"typeProperties": {
+					"server": "[parameters('AzureSqlDatabase1_properties_typeProperties_server')]",
+					"database": "[parameters('AzureSqlDatabase1_properties_typeProperties_database')]",
+					"encrypt": "optional",
+					"trustServerCertificate": false,
+					"authenticationType": "SystemAssignedManagedIdentity"
+				},
+				"connectVia": {
+					"referenceName": "ir-managed-vn",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ir-managed-vn')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/AzureSqlTable1')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "AzureSqlDatabase1",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [],
+				"typeProperties": {}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/AzureSqlDatabase1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DS_SQLDB_Generic')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "AzureSqlDatabase1",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"schema": {
+						"type": "string"
+					},
+					"table": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [],
+				"typeProperties": {
+					"schema": {
+						"value": "@dataset().schema",
+						"type": "Expression"
+					},
+					"table": {
+						"value": "@dataset().table",
+						"type": "Expression"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/AzureSqlDatabase1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/load_bronze')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "get_date_proc",
+						"type": "DatabricksNotebook",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Repos/CloserDev/closerdev_databricks/bronze/get_date_proc"
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "lkp_list_tables",
+						"type": "Lookup",
+						"dependsOn": [
+							{
+								"activity": "get_date_proc",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": "SELECT TABLE_SCHEMA, TABLE_NAME\nFROM INFORMATION_SCHEMA.TABLES\nWHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_SCHEMA = 'SalesLT';",
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "AzureSqlTable1",
+								"type": "DatasetReference",
+								"parameters": {}
+							},
+							"firstRowOnly": false
+						}
+					},
+					{
+						"name": "ForEach1",
+						"type": "ForEach",
+						"dependsOn": [
+							{
+								"activity": "lkp_list_tables",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@activity('lkp_list_tables').output.value",
+								"type": "Expression"
+							},
+							"activities": [
+								{
+									"name": "copyTable",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "AzureSqlSource",
+											"queryTimeout": "02:00:00",
+											"partitionOption": "None"
+										},
+										"sink": {
+											"type": "ParquetSink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
+											},
+											"formatSettings": {
+												"type": "ParquetWriteSettings"
+											}
+										},
+										"enableStaging": false,
+										"translator": {
+											"type": "TabularTranslator",
+											"typeConversion": true,
+											"typeConversionSettings": {
+												"allowDataTruncation": true,
+												"treatBooleanAsNumber": false
+											}
+										}
+									},
+									"inputs": [
+										{
+											"referenceName": "DS_SQLDB_Generic",
+											"type": "DatasetReference",
+											"parameters": {
+												"schema": {
+													"value": "@{item().TABLE_SCHEMA}",
+													"type": "Expression"
+												},
+												"table": {
+													"value": "@{item().TABLE_NAME}",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "ds_adls",
+											"type": "DatasetReference",
+											"parameters": {
+												"table": {
+													"value": "@item().TABLE_NAME",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "load_raw_data",
+									"type": "DatabricksNotebook",
+									"dependsOn": [
+										{
+											"activity": "copyTable",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/bronze/load_raw_data",
+										"baseParameters": {
+											"table_name": {
+												"value": "@{item().TABLE_NAME}",
+												"type": "Expression"
+											},
+											"environment": {
+												"value": "@pipeline().globalParameters.environment",
+												"type": "Expression"
+											},
+											"catalogBronze": {
+												"value": "@pipeline().globalParameters.catalogBronze",
+												"type": "Expression"
+											},
+											"catalogSilver": {
+												"value": "@pipeline().globalParameters.catalogSilver",
+												"type": "Expression"
+											},
+											"catalogGold": {
+												"value": "@pipeline().globalParameters.catalogGold",
+												"type": "Expression"
+											},
+											"data_proc": {
+												"value": "@string(activity('get_date_proc').output.runOutput)",
+												"type": "Expression"
+											}
+										}
+									},
+									"linkedServiceName": {
+										"referenceName": "ls_azuredatabricks",
+										"type": "LinkedServiceReference"
+									}
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_azuredatabricks')]",
+				"[concat(variables('factoryId'), '/datasets/AzureSqlTable1')]",
+				"[concat(variables('factoryId'), '/datasets/DS_SQLDB_Generic')]",
+				"[concat(variables('factoryId'), '/datasets/ds_adls')]"
+			]
+		}
+	]
+}
