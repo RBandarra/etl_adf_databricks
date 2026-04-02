@@ -4,7 +4,7 @@ trigger:
       - adf_publish
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: 'adf-agent-pool'
 
 variables:
   subscriptionId: '9046289a-11ae-4c0b-85ff-34d6f5127c24'
