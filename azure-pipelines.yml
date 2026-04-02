@@ -1,0 +1,84 @@
+trigger:
+  branches:
+    include:
+      - adf_publish
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  subscriptionId: '9046289a-11ae-4c0b-85ff-34d6f5127c24'
+  resourceGroupProd: 'rg-etldatabricks-westeurope-prod'
+  adfProdName: 'adf-etldatabricks-we-prod'
+  serviceConnection: 'sc-adf-prod'
+  adfPublishFolder: 'adf-etldatabricks-we-dev'
+
+stages:
+  - stage: Deploy_Prod
+    displayName: 'Deploy para ADF Prod'
+    jobs:
+      - deployment: DeployADF
+        displayName: 'Deploy ADF ARM Template'
+        environment: 'adf-prod'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+
+                # 1. Checkout do branch adf_publish
+                - checkout: self
+
+                # 2. Stop dos triggers do ADF Prod
+                - task: AzurePowerShell@5
+                  displayName: 'Stop ADF Triggers'
+                  inputs:
+                    azureSubscription: '$(serviceConnection)'
+                    ScriptType: 'InlineScript'
+                    Inline: |
+                      $triggers = Get-AzDataFactoryV2Trigger `
+                        -ResourceGroupName '$(resourceGroupProd)' `
+                        -DataFactoryName '$(adfProdName)'
+                      foreach ($trigger in $triggers) {
+                        Stop-AzDataFactoryV2Trigger `
+                          -ResourceGroupName '$(resourceGroupProd)' `
+                          -DataFactoryName '$(adfProdName)' `
+                          -Name $trigger.Name `
+                          -Force
+                      }
+                    azurePowerShellVersion: 'LatestVersion'
+
+                # 3. Deploy do ARM Template para ADF Prod
+                - task: AzureResourceManagerTemplateDeployment@3
+                  displayName: 'Deploy ARM Template'
+                  inputs:
+                    deploymentScope: 'Resource Group'
+                    azureResourceManagerConnection: '$(serviceConnection)'
+                    subscriptionId: '$(subscriptionId)'
+                    action: 'Create Or Update Resource Group'
+                    resourceGroupName: '$(resourceGroupProd)'
+                    location: 'West Europe'
+                    templateLocation: 'Linked artifact'
+                    csmFile: '$(Build.SourcesDirectory)/$(adfPublishFolder)/ARMTemplateForFactory.json'
+                    csmParametersFile: '$(Build.SourcesDirectory)/$(adfPublishFolder)/ARMTemplateParametersForFactory.json'
+                    overrideParameters: >
+                      -factoryName "$(adfProdName)"
+                    deploymentMode: 'Incremental'
+
+                # 4. Start dos triggers do ADF Prod
+                - task: AzurePowerShell@5
+                  displayName: 'Start ADF Triggers'
+                  inputs:
+                    azureSubscription: '$(serviceConnection)'
+                    ScriptType: 'InlineScript'
+                    Inline: |
+                      $triggers = Get-AzDataFactoryV2Trigger `
+                        -ResourceGroupName '$(resourceGroupProd)' `
+                        -DataFactoryName '$(adfProdName)'
+                      foreach ($trigger in $triggers) {
+                        Start-AzDataFactoryV2Trigger `
+                          -ResourceGroupName '$(resourceGroupProd)' `
+                          -DataFactoryName '$(adfProdName)' `
+                          -Name $trigger.Name `
+                          -Force
+                      }
+                    azurePowerShellVersion: 'LatestVersion'
