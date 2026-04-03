@@ -5,6 +5,12 @@
 			"referenceName": "AzureSqlDatabase1",
 			"type": "LinkedServiceReference"
 		},
+		"parameters": {
+			"x": {
+				"type": "string",
+				"defaultValue": "x"
+			}
+		},
 		"annotations": [],
 		"type": "AzureSqlTable",
 		"schema": []
