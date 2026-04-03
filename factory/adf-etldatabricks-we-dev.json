@@ -5,6 +5,10 @@
 			"environment": {
 				"type": "string",
 				"value": "dev"
+			},
+			"catalogSilver": {
+				"type": "string",
+				"value": "silver_dev"
 			}
 		}
 	},
