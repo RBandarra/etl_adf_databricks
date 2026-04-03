@@ -9,6 +9,10 @@
 			"catalogSilver": {
 				"type": "string",
 				"value": "silver_dev"
+			},
+			"catalogBronze": {
+				"type": "string",
+				"value": "bronze_dev"
 			}
 		}
 	},
