@@ -26,7 +26,7 @@ stages:
               steps:
 
                 # 1. Checkout do branch adf_publish
-                - checkout: self
+                - checkout: git://etl_adf_databricks/etl_adf_databricks@adf_publish
 
                 # 2. Stop dos triggers do ADF Prod
                 - task: AzurePowerShell@5
