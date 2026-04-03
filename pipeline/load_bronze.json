@@ -49,7 +49,7 @@
 						"partitionOption": "None"
 					},
 					"dataset": {
-						"referenceName": "AzureSqlTable1",
+						"referenceName": "ds_azureSQLserver",
 						"type": "DatasetReference"
 					},
 					"firstRowOnly": false
