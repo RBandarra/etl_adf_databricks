@@ -17,6 +17,10 @@
 			"catalogGold": {
 				"type": "string",
 				"value": "gold_dev"
+			},
+			"config": {
+				"type": "string",
+				"value": "config_dev"
 			}
 		}
 	},
