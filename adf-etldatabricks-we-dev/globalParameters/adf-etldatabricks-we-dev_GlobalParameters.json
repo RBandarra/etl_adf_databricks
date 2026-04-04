@@ -1,1 +1,22 @@
-{}
+{
+	"environment": {
+		"type": "string",
+		"value": "dev"
+	},
+	"catalogSilver": {
+		"type": "string",
+		"value": "silver_dev"
+	},
+	"catalogBronze": {
+		"type": "string",
+		"value": "bronze_dev"
+	},
+	"catalogGold": {
+		"type": "string",
+		"value": "gold_dev"
+	},
+	"config": {
+		"type": "string",
+		"value": "config_dev"
+	}
+}

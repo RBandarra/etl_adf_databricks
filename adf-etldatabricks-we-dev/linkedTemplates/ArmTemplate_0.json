@@ -271,6 +271,55 @@
 							"referenceName": "ls_azuredatabricks",
 							"type": "LinkedServiceReference"
 						}
+					},
+					{
+						"name": "set_date_proc",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "fct_sales",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Workspace/Repos/CloserDev/closerdev_databricks/bronze/set_date_proc",
+							"baseParameters": {
+								"timestamp": {
+									"value": "@convertTimeZone(utcNow(),'UTC','GMT Standard Time')",
+									"type": "Expression"
+								},
+								"environment": {
+									"value": "@pipeline().globalParameters.environment",
+									"type": "Expression"
+								},
+								"catalogBronze": {
+									"value": "@pipeline().globalParameters.catalogBronze",
+									"type": "Expression"
+								},
+								"catalogSilver": {
+									"value": "@pipeline().globalParameters.catalogSilver",
+									"type": "Expression"
+								},
+								"catalogGold": {
+									"value": "@pipeline().globalParameters.catalogGold",
+									"type": "Expression"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azuredatabricks",
+							"type": "LinkedServiceReference"
+						}
 					}
 				],
 				"policy": {
@@ -472,40 +521,6 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/ds_adls')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "ls_datalake_adventureWorks",
-					"type": "LinkedServiceReference"
-				},
-				"parameters": {
-					"table": {
-						"type": "string"
-					}
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"fileName": {
-							"value": "@{dataset().table}.parquet",
-							"type": "Expression"
-						},
-						"folderPath": "landingzone",
-						"fileSystem": "bronze"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/ls_datalake_adventureWorks')]"
-			]
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/ir-managed-vn')]",
 			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
 			"apiVersion": "2018-06-01",
@@ -551,6 +566,37 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/ds_adlsg2')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_datalake_adventureWorks",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"table": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": "@{dataset().table}.parquet",
+						"folderPath": "landingzone",
+						"fileSystem": "bronze"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_datalake_adventureWorks')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/AzureSqlDatabase1')]",
 			"type": "Microsoft.DataFactory/factories/linkedServices",
 			"apiVersion": "2018-06-01",
@@ -574,7 +620,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/AzureSqlTable1')]",
+			"name": "[concat(parameters('factoryName'), '/ds_azureSQLserver')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -592,7 +638,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/DS_SQLDB_Generic')]",
+			"name": "[concat(parameters('factoryName'), '/ds_sqlDB_param')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -638,7 +684,7 @@
 						"dependsOn": [],
 						"policy": {
 							"timeout": "0.12:00:00",
-							"retry": 0,
+							"retry": 3,
 							"retryIntervalInSeconds": 30,
 							"secureOutput": false,
 							"secureInput": false
@@ -665,7 +711,7 @@
 						],
 						"policy": {
 							"timeout": "0.12:00:00",
-							"retry": 0,
+							"retry": 3,
 							"retryIntervalInSeconds": 30,
 							"secureOutput": false,
 							"secureInput": false
@@ -679,7 +725,7 @@
 								"partitionOption": "None"
 							},
 							"dataset": {
-								"referenceName": "AzureSqlTable1",
+								"referenceName": "ds_azureSQLserver",
 								"type": "DatasetReference",
 								"parameters": {}
 							},
@@ -743,23 +789,17 @@
 									},
 									"inputs": [
 										{
-											"referenceName": "DS_SQLDB_Generic",
+											"referenceName": "ds_sqlDB_param",
 											"type": "DatasetReference",
 											"parameters": {
-												"schema": {
-													"value": "@{item().TABLE_SCHEMA}",
-													"type": "Expression"
-												},
-												"table": {
-													"value": "@{item().TABLE_NAME}",
-													"type": "Expression"
-												}
+												"schema": "@{item().TABLE_SCHEMA}",
+												"table": "@{item().TABLE_NAME}"
 											}
 										}
 									],
 									"outputs": [
 										{
-											"referenceName": "ds_adls",
+											"referenceName": "ds_adlsg2",
 											"type": "DatasetReference",
 											"parameters": {
 												"table": {
@@ -834,9 +874,9 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/ls_azuredatabricks')]",
-				"[concat(variables('factoryId'), '/datasets/AzureSqlTable1')]",
-				"[concat(variables('factoryId'), '/datasets/DS_SQLDB_Generic')]",
-				"[concat(variables('factoryId'), '/datasets/ds_adls')]"
+				"[concat(variables('factoryId'), '/datasets/ds_azureSQLserver')]",
+				"[concat(variables('factoryId'), '/datasets/ds_sqlDB_param')]",
+				"[concat(variables('factoryId'), '/datasets/ds_adlsg2')]"
 			]
 		}
 	]
