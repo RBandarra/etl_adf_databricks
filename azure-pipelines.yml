@@ -2,6 +2,9 @@ trigger:
   branches:
     include:
       - adf_publish
+  paths:
+    include:
+      - adf-etldatabricks-we-dev/*
 
 pool:
   name: 'adf-agent-pool'
