@@ -8,6 +8,9 @@
 		"AzureDatabricksDeltaLake1_properties_typeProperties_domain": {
 			"value": "https://adb-7405610462930708.8.azuredatabricks.net"
 		},
+		"AzureDatabricksDeltaLake1_properties_typeProperties_clusterId": {
+			"value": "0318-093121-62hepprm"
+		},
 		"AzureDatabricksDeltaLake1_properties_typeProperties_workspaceResourceId": {
 			"value": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
 		},

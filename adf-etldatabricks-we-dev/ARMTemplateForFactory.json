@@ -11,6 +11,10 @@
 			"type": "string",
 			"defaultValue": "https://adb-7405610462930708.8.azuredatabricks.net"
 		},
+		"AzureDatabricksDeltaLake1_properties_typeProperties_clusterId": {
+			"type": "string",
+			"defaultValue": "0318-093121-62hepprm"
+		},
 		"AzureDatabricksDeltaLake1_properties_typeProperties_workspaceResourceId": {
 			"type": "string",
 			"defaultValue": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
@@ -788,7 +792,7 @@
 				"type": "AzureDatabricksDeltaLake",
 				"typeProperties": {
 					"domain": "[parameters('AzureDatabricksDeltaLake1_properties_typeProperties_domain')]",
-					"clusterId": "0318-093121-62hepprm",
+					"clusterId": "[parameters('AzureDatabricksDeltaLake1_properties_typeProperties_clusterId')]",
 					"workspaceResourceId": "[parameters('AzureDatabricksDeltaLake1_properties_typeProperties_workspaceResourceId')]"
 				}
 			},
