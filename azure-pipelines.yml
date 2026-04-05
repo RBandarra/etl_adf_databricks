@@ -58,7 +58,17 @@ stages:
                     csmFile: '$(Build.SourcesDirectory)/$(adfPublishFolder)/ARMTemplateForFactory.json'
                     csmParametersFile: '$(Build.SourcesDirectory)/$(adfPublishFolder)/ARMTemplateParametersForFactory.json'
                     overrideParameters: >
-                      -factoryName "$(adfProdName)"
+                      -factoryName "adf-etldatabricks-we-prod"
+                      -AzureDatabricksDeltaLake1_properties_typeProperties_domain "https://adb-7405607585021459.19.azuredatabricks.net"
+                      -AzureDatabricksDeltaLake1_properties_typeProperties_workspaceResourceId "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-prod/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-prod"
+                      -AzureSqlDatabase1_properties_typeProperties_server "sql-etldatabricks-francecentral-prod.database.windows.net"
+                      -AzureSqlDatabase1_properties_typeProperties_database "sqldb-etldatabricks-francecentral-prod"
+                      -ls_azuredatabricks_properties_typeProperties_domain "https://adb-7405607585021459.19.azuredatabricks.net"
+                      -ls_azuredatabricks_properties_typeProperties_workspaceResourceId "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-prod/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-prod"
+                      -ls_azuredatabricks_properties_typeProperties_existingClusterId "0318-093321-l7oeh1o2"
+                      -ls_datalake_adventureWorks_properties_typeProperties_url "https://dlsetldbrickswesteurprod.dfs.core.windows.net/"
+                      -mpe-sql-etldatabricks_properties_privateLinkResourceId "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-prod/providers/Microsoft.Sql/servers/sql-etldatabricks-francecentral-prod"
+                      -mpe-sql-etldatabricks_properties_fqdns ["sql-etldatabricks-francecentral-prod.database.windows.net"]
                     deploymentMode: 'Incremental'
 
                 - task: AzurePowerShell@5
