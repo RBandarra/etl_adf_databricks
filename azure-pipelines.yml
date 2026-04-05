@@ -2,9 +2,6 @@ trigger:
   branches:
     include:
       - adf_publish
-  paths:
-    include:
-      - adf-etldatabricks-we-dev/*
 
 pool:
   name: 'adf-agent-pool'
@@ -28,10 +25,8 @@ stages:
             deploy:
               steps:
 
-                # 1. Checkout do branch adf_publish
                 - checkout: git://etl_adf_databricks/etl_adf_databricks@adf_publish
 
-                # 2. Stop dos triggers do ADF Prod
                 - task: AzurePowerShell@5
                   displayName: 'Stop ADF Triggers'
                   inputs:
@@ -50,7 +45,6 @@ stages:
                       }
                     azurePowerShellVersion: 'LatestVersion'
 
-                # 3. Deploy do ARM Template para ADF Prod
                 - task: AzureResourceManagerTemplateDeployment@3
                   displayName: 'Deploy ARM Template'
                   inputs:
@@ -67,7 +61,6 @@ stages:
                       -factoryName "$(adfProdName)"
                     deploymentMode: 'Incremental'
 
-                # 4. Start dos triggers do ADF Prod
                 - task: AzurePowerShell@5
                   displayName: 'Start ADF Triggers'
                   inputs:
