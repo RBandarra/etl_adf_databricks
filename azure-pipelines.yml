@@ -45,6 +45,18 @@ stages:
                       }
                     azurePowerShellVersion: 'LatestVersion'
 
+                - task: AzurePowerShell@5
+                  displayName: 'Remove Managed Private Endpoints from ARM Template'
+                  inputs:
+                    azureSubscription: '$(serviceConnection)'
+                    ScriptType: 'InlineScript'
+                    Inline: |
+                      $templateFile = "$(Build.SourcesDirectory)/$(adfPublishFolder)/ARMTemplateForFactory.json"
+                      $template = Get-Content $templateFile | ConvertFrom-Json
+                      $template.resources = $template.resources | Where-Object { $_.type -ne "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints" }
+                      $template | ConvertTo-Json -Depth 100 | Set-Content $templateFile
+                    azurePowerShellVersion: 'LatestVersion'
+
                 - task: AzureResourceManagerTemplateDeployment@3
                   displayName: 'Deploy ARM Template'
                   inputs:
@@ -67,8 +79,6 @@ stages:
                       -ls_azuredatabricks_properties_typeProperties_workspaceResourceId "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-prod/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-prod"
                       -ls_azuredatabricks_properties_typeProperties_existingClusterId "0318-093321-l7oeh1o2"
                       -ls_datalake_adventureWorks_properties_typeProperties_url "https://dlsetldbrickswesteurprod.dfs.core.windows.net/"
-                      -mpe-sql-etldatabricks_properties_privateLinkResourceId "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-prod/providers/Microsoft.Sql/servers/sql-etldatabricks-francecentral-prod"
-                      -mpe-sql-etldatabricks_properties_fqdns ["sql-etldatabricks-francecentral-prod.database.windows.net"]
                     deploymentMode: 'Incremental'
 
                 - task: AzurePowerShell@5
