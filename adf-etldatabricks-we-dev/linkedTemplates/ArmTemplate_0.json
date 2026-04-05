@@ -7,6 +7,14 @@
 			"metadata": "Data Factory name",
 			"defaultValue": "adf-etldatabricks-we-dev"
 		},
+		"AzureDatabricksDeltaLake1_properties_typeProperties_workspaceResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
+		},
+		"ls_azuredatabricks_properties_typeProperties_workspaceResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
+		},
 		"ls_azuredatabricks_properties_typeProperties_existingClusterId": {
 			"type": "string",
 			"defaultValue": "0318-093121-62hepprm"
@@ -52,7 +60,7 @@
 				"typeProperties": {
 					"domain": "https://adb-7405610462930708.8.azuredatabricks.net",
 					"clusterId": "0318-093121-62hepprm",
-					"workspaceResourceId": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
+					"workspaceResourceId": "[parameters('AzureDatabricksDeltaLake1_properties_typeProperties_workspaceResourceId')]"
 				}
 			},
 			"dependsOn": []
@@ -67,7 +75,7 @@
 				"typeProperties": {
 					"domain": "https://adb-7405610462930708.8.azuredatabricks.net",
 					"authentication": "MSI",
-					"workspaceResourceId": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev",
+					"workspaceResourceId": "[parameters('ls_azuredatabricks_properties_typeProperties_workspaceResourceId')]",
 					"existingClusterId": "[parameters('ls_azuredatabricks_properties_typeProperties_existingClusterId')]"
 				}
 			},

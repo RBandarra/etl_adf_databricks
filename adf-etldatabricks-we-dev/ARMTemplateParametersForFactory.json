@@ -5,11 +5,17 @@
 		"factoryName": {
 			"value": "adf-etldatabricks-we-dev"
 		},
+		"AzureDatabricksDeltaLake1_properties_typeProperties_workspaceResourceId": {
+			"value": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
+		},
 		"AzureSqlDatabase1_properties_typeProperties_server": {
 			"value": "sql-etldatabricks-francecentral-dev.database.windows.net"
 		},
 		"AzureSqlDatabase1_properties_typeProperties_database": {
 			"value": "sqldb-etldatabricks-francecentral-dev"
+		},
+		"ls_azuredatabricks_properties_typeProperties_workspaceResourceId": {
+			"value": "/subscriptions/9046289a-11ae-4c0b-85ff-34d6f5127c24/resourceGroups/rg-etldatabricks-westeurope-dev/providers/Microsoft.Databricks/workspaces/dbw-etldatabricks-westeurope-dev"
 		},
 		"ls_azuredatabricks_properties_typeProperties_existingClusterId": {
 			"value": "0318-093121-62hepprm"
